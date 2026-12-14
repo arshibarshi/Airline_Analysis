@@ -124,12 +124,13 @@ SELECT *,
 ROUND(100.0 * total_bookings / SUM(total_bookings) OVER(), 2) AS booking_percentage 
 FROM hourly_bookings
 ORDER BY total_bookings DESC;
-'''
-------------------------------------------------------------------------
+
+/*
 Jennifer Iraheta 
 
 Performance Optimization & Monitoring
-'''
+*/
+
 EXPLAIN ANALYZE
 SELECT
     b.book_ref,
@@ -148,14 +149,14 @@ GROUP BY
     b.book_ref,
     b.book_date,
     b.total_amount;
-'''
+/*
 Planning:
   Buffers: shared hit=51
   Planning Time: 42.366 ms
   Execution Time: 32395.902 ms
   HashAggregate  (cost=728352.45..802854.52 rows=1292893 width=37) 
   (actual time=27882.948..32190.984 rows=1292893.00 loops=1)
-'''
+*/
 
 CREATE INDEX idx_tickets_book_ref
 ON bookings.tickets(book_ref);
@@ -181,27 +182,26 @@ GROUP BY
     b.book_ref,
     b.book_date,
     b.total_amount;
-'''
+/*
 Planning:
   Buffers: shared hit=51 read=12
   Planning Time: 14.042 ms
   Execution Time: 33357.315 ms
 HashAggregate  (cost=728431.52..802942.47 rows=1292893 width=37) 
 (actual time=29202.199..33151.478 rows=1292893.00 loops=1)
-'''
+*/
 
-'''
+/*
 The booking trends query is used because it joins multiple airline
 tables and processes large amount of booking information. 
 
 After indexing and using EXPLAIN ANALYZE to examine the 
 query performance, we saw that the execution time increased
 slightly by about 33 seconds. 
-'''
+*/
 	
 
-'''
--------------------------------------------------------------------
+/*
 Jennifer Iraheta
 
 Creating an audit log table that uses a trigger to monitor
@@ -210,7 +210,7 @@ updates to the bookings table.
 OLD and NEW trigger functions are used to compare the 
 before and after values of a modification. 
 
-'''
+*/
 CREATE TABLE public.booking_audit (
     audit_id bigint GENERATED ALWAYS AS IDENTITY
         PRIMARY KEY,
