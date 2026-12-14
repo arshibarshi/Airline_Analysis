@@ -122,3 +122,76 @@ SELECT *,
 ROUND(100.0 * total_bookings / SUM(total_bookings) OVER(), 2) AS booking_percentage 
 FROM hourly_bookings
 ORDER BY total_bookings DESC;
+
+'''
+-------------------------------------------------------------------
+Jennifer Iraheta
+
+Creating an audit log table that uses a trigger to monitor
+updates to the bookings table. 
+
+OLD and NEW trigger functions are used to compare the 
+before and after values of a modification. 
+
+'''
+CREATE TABLE public.booking_audit (
+    audit_id bigint GENERATED ALWAYS AS IDENTITY
+        PRIMARY KEY,
+    book_ref character(6) NOT NULL,
+    operation text NOT NULL
+        CHECK (operation IN ('UPDATE')),
+    changed_at timestamptz NOT NULL
+        DEFAULT clock_timestamp(),
+    changed_by text NOT NULL
+        DEFAULT current_user,
+    old_total_amount numeric,
+    new_total_amount numeric
+);
+
+
+CREATE OR REPLACE FUNCTION public.log_booking_update()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO public.booking_audit (
+        book_ref,
+        operation,
+        old_total_amount,
+        new_total_amount
+    )
+    VALUES (
+        NEW.book_ref,
+        TG_OP,
+        OLD.total_amount,
+        NEW.total_amount
+    );
+    RETURN NEW;
+END;
+$$;
+
+
+CREATE TRIGGER booking_audit_update
+AFTER UPDATE OF total_amount ON bookings.bookings
+FOR EACH ROW
+WHEN (OLD.total_amount IS DISTINCT FROM NEW.total_amount)
+EXECUTE FUNCTION public.log_booking_update();
+
+
+BEGIN;
+
+UPDATE bookings.bookings
+SET total_amount = total_amount + 1
+WHERE book_ref = (
+    SELECT book_ref
+    FROM bookings.bookings
+    ORDER BY book_date DESC
+    LIMIT 1
+);
+
+SELECT *
+FROM public.booking_audit
+ORDER BY audit_id DESC
+LIMIT 5;
+
+ROLLBACK;
