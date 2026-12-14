@@ -31,3 +31,20 @@ The application uses the following tables from the database:
 - flights
 - routes
 - mv_booking_facts
+
+
+# SQL techniques
+Throughout our analysis, we implemented several SQL techniques we covered in INST427 which included:
+
+- Common Table Expressions
+- Aggregate functions
+- Relational table joins
+- Window functions
+- ranking functions
+- date and time functions
+- conditional expressions
+- materialized views
+- indexing
+- type casting
+
+And these techniques helped us aggregate, transform, and analyze airline data while exploring methods to improve the query's performance
