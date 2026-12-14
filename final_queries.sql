@@ -31,6 +31,7 @@ Determining how different seasons affect booking performance
 
 WITH monthly_bookings AS(
 SELECT
+        DATE_TRUNC('month', book_date) :: date AS month,
 		COUNT(*) AS total_bookings,
 		SUM(total_amount) AS total_revenue,
 		ROUND(AVG(total_amount), 2) AS avg_booking_value
@@ -38,7 +39,8 @@ SELECT
 		GROUP BY DATE_TRUNC('month', book_date) :: date
 )
 
-SELECT * FROM monthly_bookings;
+SELECT * FROM monthly_bookings
+ORDER BY month;
 
 -- Query 7: When do passengers book, and how far ahead of departure?
 -- Joins bookings -> tickets -> segments -> flights 
